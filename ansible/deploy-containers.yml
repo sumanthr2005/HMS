@@ -1,0 +1,28 @@
+---
+- name: Deploy MedOps with Docker Compose
+  hosts: all
+  become: true
+  vars:
+    medops_path: /opt/medops
+  tasks:
+    - name: Ensure MedOps directory exists
+      file:
+        path: "{{ medops_path }}"
+        state: directory
+        mode: '0755'
+
+    - name: Copy docker-compose file
+      copy:
+        src: ../docker-compose.yml
+        dest: "{{ medops_path }}/docker-compose.yml"
+        mode: '0644'
+
+    - name: Pull and start containers
+      community.docker.docker_compose_v2:
+        project_src: "{{ medops_path }}"
+        state: present
+      register: compose_result
+
+    - name: Show compose result
+      debug:
+        var: compose_result

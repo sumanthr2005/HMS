@@ -1,0 +1,49 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: appointment-service
+  namespace: medops
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: appointment-service
+  template:
+    metadata:
+      labels:
+        app: appointment-service
+    spec:
+      containers:
+        - name: appointment-service
+          image: medops/appointment-service:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 3004
+          env:
+            - name: PORT
+              value: "3004"
+            - name: MONGODB_URI
+              value: "mongodb://mongodb:27017/medops"
+            - name: AUTH_SERVICE_URL
+              value: "http://auth-service:3001"
+            - name: PATIENT_SERVICE_URL
+              value: "http://patient-service:3002"
+            - name: DOCTOR_SERVICE_URL
+              value: "http://doctor-service:3003"
+          resources:
+            requests:
+              memory: "128Mi"
+              cpu: "50m"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: appointment-service
+  namespace: medops
+spec:
+  selector:
+    app: appointment-service
+  ports:
+    - port: 3004
+      targetPort: 3004
+  type: ClusterIP

@@ -1,0 +1,45 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: doctor-service
+  namespace: medops
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: doctor-service
+  template:
+    metadata:
+      labels:
+        app: doctor-service
+    spec:
+      containers:
+        - name: doctor-service
+          image: medops/doctor-service:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 3003
+          env:
+            - name: PORT
+              value: "3003"
+            - name: MONGODB_URI
+              value: "mongodb://mongodb:27017/medops"
+            - name: AUTH_SERVICE_URL
+              value: "http://auth-service:3001"
+          resources:
+            requests:
+              memory: "128Mi"
+              cpu: "50m"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: doctor-service
+  namespace: medops
+spec:
+  selector:
+    app: doctor-service
+  ports:
+    - port: 3003
+      targetPort: 3003
+  type: ClusterIP
